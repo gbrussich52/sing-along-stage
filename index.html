@@ -1,0 +1,183 @@
+<!-- Claude (Sonnet subagent, directed by Fable 5.2), 2026-11-14: Sing-Along Stage home page, a song picker with one big card per song. Static HTML, no scripts, no network. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sing-Along Stage</title>
+<meta name="description" content="Pick a song. Your child sings, the cartoon plays, and you get a video with their voice. They are never on camera. Nothing leaves your computer.">
+<style>
+:root{--ink:#3a3426;--cream:#fff5dc;--leaf:#2f6b3a;--green:#5bb86a;--gold:#f1dfae;--card:#fffaf0}
+*{box-sizing:border-box}
+html{background:var(--cream)}
+body{margin:0;color:var(--ink);background:var(--cream);font:17px/1.5 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{text-align:center;padding:40px 0 20px}
+h1{margin:0 0 10px;font-size:clamp(34px,7vw,56px);line-height:1.1;color:var(--leaf);letter-spacing:-.01em}
+.pitch{margin:0 auto;max-width:640px;font-size:clamp(17px,2.6vw,21px)}
+.age{display:inline-block;margin-top:16px;padding:6px 16px;background:#fff0c9;border:2px solid var(--gold);border-radius:999px;font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:22px 0 10px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:3px solid var(--gold);border-radius:24px;overflow:hidden;box-shadow:0 5px 0 var(--gold);transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translateY(-4px);box-shadow:0 9px 0 var(--gold);outline:none}
+.card:focus-visible{border-color:var(--green)}
+.card svg{display:block;width:100%;height:auto}
+.card h2{margin:0;padding:14px 16px 2px;font-size:21px;line-height:1.2;color:var(--leaf)}
+.card span{display:block;padding:0 16px 16px;font-weight:700;color:#8a7d55;font-size:15px}
+.how{margin:34px 0 8px;padding:22px 18px;background:#fff0c9;border:3px solid var(--gold);border-radius:24px}
+.how h2{margin:0 0 14px;text-align:center;font-size:24px;color:var(--leaf)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #3d8c4c}
+footer{text-align:center;padding:22px 0 40px;font-size:14px;color:#8a7d55}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sing-Along Stage</h1>
+  <p class="pitch">Pick a song. Your child sings, the cartoon plays, and you get a video with their voice. They are never on camera. Nothing leaves your computer.</p>
+  <span class="age">Best for ages 2 to 5, with a grown-up at the keyboard.</span>
+</header>
+
+<main>
+<div class="grid">
+  <a class="card" href="frogs.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A green speckled frog sitting on a log">
+      <rect width="240" height="150" fill="#dff1fb"/>
+      <circle cx="200" cy="30" r="16" fill="#ffd95a"/>
+      <rect y="116" width="240" height="34" fill="#49a8de"/>
+      <rect x="28" y="96" width="184" height="32" rx="16" fill="#93602f"/>
+      <ellipse cx="44" cy="112" rx="8" ry="14" fill="#e0b982"/>
+      <ellipse cx="125" cy="82" rx="34" ry="24" fill="#5fb86a"/>
+      <ellipse cx="125" cy="66" rx="30" ry="20" fill="#5fb86a"/>
+      <circle cx="107" cy="50" r="13" fill="#5fb86a"/><circle cx="143" cy="50" r="13" fill="#5fb86a"/>
+      <circle cx="107" cy="50" r="8" fill="#fffdf4"/><circle cx="143" cy="50" r="8" fill="#fffdf4"/>
+      <circle cx="108" cy="51" r="4" fill="#1f2a1c"/><circle cx="144" cy="51" r="4" fill="#1f2a1c"/>
+      <path d="M110 68 Q125 80 140 68" fill="none" stroke="#2f6b3a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="112" cy="90" r="4" fill="#3f8f4b"/><circle cx="132" cy="86" r="5" fill="#3f8f4b"/><circle cx="122" cy="98" r="3.5" fill="#3f8f4b"/><circle cx="144" cy="96" r="3" fill="#3f8f4b"/>
+      <ellipse cx="125" cy="96" rx="16" ry="8" fill="#e6f5b8" opacity=".8"/>
+    </svg>
+    <h2>Five Little Speckled Frogs</h2><span>Sing this one</span>
+  </a>
+
+  <a class="card" href="row.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A red rowboat on blue water">
+      <rect width="240" height="150" fill="#cfeefc"/>
+      <circle cx="36" cy="34" r="18" fill="#ffd95a"/>
+      <ellipse cx="170" cy="30" rx="30" ry="11" fill="#fff"/><ellipse cx="190" cy="36" rx="22" ry="9" fill="#fff"/>
+      <rect y="92" width="240" height="58" fill="#49a8de"/>
+      <path d="M0 100 Q20 92 40 100 T80 100 T120 100 T160 100 T200 100 T240 100" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+      <path d="M48 84 L192 84 Q176 116 140 116 L100 116 Q64 116 48 84 Z" fill="#e5484d"/>
+      <path d="M54 94 L186 94" stroke="#fff" stroke-width="5"/>
+      <line x1="120" y1="60" x2="162" y2="106" stroke="#93602f" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="166" cy="110" rx="12" ry="5" fill="#93602f"/>
+      <circle cx="108" cy="62" r="12" fill="#f3c9a0"/><path d="M96 58 Q108 44 120 58 Z" fill="#ffd23f"/>
+      <rect x="98" y="72" width="22" height="14" rx="6" fill="#6ecbf5"/>
+      <path d="M0 126 Q20 118 40 126 T80 126 T120 126 T160 126 T200 126 T240 126" fill="none" stroke="#fff" stroke-width="3" opacity=".5"/>
+    </svg>
+    <h2>Row, Row, Row Your Boat</h2><span>Sing this one</span>
+  </a>
+
+  <a class="card" href="twinkle.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A smiling yellow star in a night sky">
+      <rect width="240" height="150" fill="#1c2a63"/>
+      <circle cx="34" cy="34" r="3" fill="#fffbe0"/><circle cx="200" cy="26" r="2.5" fill="#fffbe0"/><circle cx="214" cy="100" r="3" fill="#fffbe0"/>
+      <circle cx="26" cy="108" r="2.5" fill="#fffbe0"/><circle cx="70" cy="18" r="2" fill="#fffbe0"/><circle cx="178" cy="124" r="2" fill="#fffbe0"/>
+      <circle cx="62" cy="130" r="3" fill="#fffbe0"/><circle cx="196" cy="62" r="2" fill="#fffbe0"/>
+      <polygon points="120,29 131.8,58.8 163.8,60.8 139,81.2 147,112.2 120,95 93,112.2 101,81.2 76.3,60.8 108.2,58.8" fill="#ffd95a" stroke="#ffe99a" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="110" cy="72" r="3.5" fill="#3a3426"/><circle cx="130" cy="72" r="3.5" fill="#3a3426"/>
+      <path d="M111 82 Q120 91 129 82" fill="none" stroke="#3a3426" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="104" cy="80" r="4" fill="#ff9db8" opacity=".7"/><circle cx="136" cy="80" r="4" fill="#ff9db8" opacity=".7"/>
+    </svg>
+    <h2>Twinkle, Twinkle, Little Star</h2><span>Sing this one</span>
+  </a>
+
+  <a class="card" href="spider.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A friendly spider hanging from a thread near a drainpipe">
+      <rect width="240" height="150" fill="#e4f3fb"/>
+      <rect x="176" y="0" width="26" height="150" fill="#9aa5b1"/><rect x="170" y="0" width="38" height="12" rx="4" fill="#818d99"/>
+      <ellipse cx="60" cy="22" rx="40" ry="14" fill="#c5d3df"/><ellipse cx="86" cy="30" rx="26" ry="10" fill="#c5d3df"/>
+      <path d="M40 44 l-4 10 M64 44 l-4 10 M88 44 l-4 10 M52 62 l-4 10 M76 62 l-4 10" stroke="#5aa9e0" stroke-width="4" stroke-linecap="round"/>
+      <line x1="120" y1="0" x2="120" y2="70" stroke="#b9b3c6" stroke-width="2"/>
+      <g stroke="#3b2f4a" stroke-width="4" stroke-linecap="round" fill="none">
+        <path d="M108 82 L88 70 L80 82"/><path d="M108 88 L84 90 L78 102"/><path d="M110 94 L90 108 L90 122"/><path d="M114 98 L104 116 L106 128"/>
+        <path d="M132 82 L152 70 L160 82"/><path d="M132 88 L156 90 L162 102"/><path d="M130 94 L150 108 L150 122"/><path d="M126 98 L136 116 L134 128"/>
+      </g>
+      <ellipse cx="120" cy="92" rx="15" ry="17" fill="#3b2f4a"/>
+      <circle cx="120" cy="72" r="11" fill="#3b2f4a"/>
+      <circle cx="115" cy="70" r="3.5" fill="#fff"/><circle cx="125" cy="70" r="3.5" fill="#fff"/>
+      <circle cx="116" cy="71" r="1.6" fill="#222"/><circle cx="126" cy="71" r="1.6" fill="#222"/>
+      <path d="M115 77 Q120 81 125 77" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h2>The Itsy Bitsy Spider</h2><span>Sing this one</span>
+  </a>
+
+  <a class="card" href="macdonald.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A red barn on a green hill">
+      <rect width="240" height="150" fill="#dff1fb"/>
+      <circle cx="206" cy="30" r="16" fill="#ffd95a"/>
+      <ellipse cx="40" cy="30" rx="26" ry="10" fill="#fff"/><ellipse cx="58" cy="36" rx="18" ry="8" fill="#fff"/>
+      <ellipse cx="120" cy="170" rx="190" ry="68" fill="#8fd07e"/>
+      <rect x="70" y="66" width="100" height="66" fill="#d9534f"/>
+      <polygon points="60,68 120,24 180,68" fill="#9c3a37"/>
+      <rect x="104" y="92" width="32" height="40" fill="#f7e7c6"/>
+      <path d="M104 92 L136 132 M136 92 L104 132" stroke="#d9534f" stroke-width="4"/>
+      <circle cx="120" cy="56" r="8" fill="#f7e7c6"/>
+      <g fill="#f7e7c6"><rect x="6" y="116" width="6" height="30"/><rect x="26" y="116" width="6" height="30"/><rect x="2" y="124" width="40" height="5"/></g>
+      <g fill="#f7e7c6"><rect x="198" y="116" width="6" height="30"/><rect x="218" y="116" width="6" height="30"/><rect x="194" y="124" width="44" height="5"/></g>
+    </svg>
+    <h2>Old MacDonald Had a Farm</h2><span>Sing this one</span>
+  </a>
+
+  <a class="card" href="ducks.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A yellow duck swimming on a pond">
+      <rect width="240" height="150" fill="#dff1fb"/>
+      <circle cx="30" cy="30" r="16" fill="#ffd95a"/>
+      <ellipse cx="170" cy="28" rx="30" ry="10" fill="#fff"/><ellipse cx="192" cy="34" rx="20" ry="8" fill="#fff"/>
+      <rect y="100" width="240" height="50" fill="#49a8de"/>
+      <ellipse cx="108" cy="102" rx="46" ry="26" fill="#ffd23f"/>
+      <circle cx="152" cy="64" r="22" fill="#ffd23f"/>
+      <ellipse cx="178" cy="70" rx="14" ry="7" fill="#ff9f43"/>
+      <circle cx="156" cy="58" r="4" fill="#3a3426"/><circle cx="157.5" cy="56.5" r="1.4" fill="#fff"/>
+      <path d="M84 98 Q104 80 126 100 Q104 114 84 98 Z" fill="#f2b705"/>
+      <ellipse cx="72" cy="124" rx="22" ry="5" fill="#fff" opacity=".45"/><ellipse cx="170" cy="130" rx="26" ry="5" fill="#fff" opacity=".4"/>
+      <ellipse cx="204" cy="106" rx="11" ry="8" fill="#ffd23f"/><circle cx="212" cy="98" r="7" fill="#ffd23f"/><ellipse cx="220" cy="100" rx="5" ry="3" fill="#ff9f43"/><circle cx="213" cy="97" r="1.6" fill="#3a3426"/>
+    </svg>
+    <h2>Five Little Ducks</h2><span>Sing this one</span>
+  </a>
+
+  <a class="card" href="monkeys.html">
+    <svg viewBox="0 0 240 150" role="img" aria-label="A smiling monkey holding a banana">
+      <rect width="240" height="150" fill="#fdeab8"/>
+      <ellipse cx="14" cy="16" rx="40" ry="20" fill="#7cc06e"/><ellipse cx="226" cy="20" rx="44" ry="20" fill="#8fd07e"/><ellipse cx="40" cy="146" rx="50" ry="16" fill="#8fd07e"/><ellipse cx="214" cy="144" rx="46" ry="16" fill="#7cc06e"/>
+      <path d="M172 140 Q214 120 196 90 Q188 78 174 86" fill="none" stroke="#9a6a3f" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="120" cy="124" rx="30" ry="26" fill="#9a6a3f"/>
+      <ellipse cx="120" cy="128" rx="18" ry="16" fill="#f0c9a0"/>
+      <circle cx="88" cy="68" r="14" fill="#9a6a3f"/><circle cx="152" cy="68" r="14" fill="#9a6a3f"/>
+      <circle cx="88" cy="68" r="8" fill="#f0c9a0"/><circle cx="152" cy="68" r="8" fill="#f0c9a0"/>
+      <circle cx="120" cy="72" r="34" fill="#9a6a3f"/>
+      <ellipse cx="120" cy="82" rx="24" ry="20" fill="#f0c9a0"/>
+      <circle cx="109" cy="68" r="5" fill="#fff"/><circle cx="131" cy="68" r="5" fill="#fff"/>
+      <circle cx="110" cy="69" r="2.6" fill="#3a3426"/><circle cx="132" cy="69" r="2.6" fill="#3a3426"/>
+      <ellipse cx="120" cy="80" rx="4" ry="2.6" fill="#7a4a2a"/>
+      <path d="M108 88 Q120 99 132 88" fill="none" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M142 112 Q172 96 166 126 Q158 112 142 122 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <h2>Five Little Monkeys</h2><span>Sing this one</span>
+  </a>
+</div>
+
+<section class="how" aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <ol class="steps">
+    <li><div><strong>Pick a song and allow the microphone.</strong> Your computer asks once.</div></li>
+    <li><div><strong>Press Record, then tap the cartoon.</strong> Each tap shows the next line. Your child sings.</div></li>
+    <li><div><strong>Press Stop.</strong> The video with their voice saves to your Downloads folder.</div></li>
+  </ol>
+</section>
+</main>
+
+<footer>Free and open source. Works in Chrome on a computer. Everything stays on your device.</footer>
+</div>
+</body>
+</html>
