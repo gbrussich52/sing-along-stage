@@ -20,8 +20,9 @@
   let song = null, theme = THEME0, lines = [];
   let idx = -1;          // -1 = title card, 0..n-1 = lyric lines, n = end card
   let popT = 0, t = 0;   // seconds since the band text changed; seconds since start
-  let showLyrics = true, soundsOn = true;
+  let showLyrics = true, soundsOn = true, musicOn = true;
   let cv, g, D, SFX;
+  let bgmEl = null, bgmSrc = null, bgmGain = null, bgmReady = false;
 
   /* ---------------- song registry ---------------- */
   function check(d) {
@@ -59,12 +60,15 @@
     if (!song) return;
     const n = lines.length, to = idx + d;
     if (to < -1 || to > n || to === idx) return;
+    const prev = idx;
     idx = to; popT = 0; refreshStrip();
-    if (idx === -1) { call('reset'); return; }
+    if (idx === -1) { stopMusic(true); call('reset'); return; }
+    if (prev === -1 && idx >= 0) syncMusic(true);
+    if (idx >= n) stopMusic(false);
     const line = idx < n ? lines[idx] : { text: END_TEXT.replace(/\*/g, ''), cue: 'end' };
     call('onLine', idx, line, d);
   }
-  function restart() { if (!song) return; idx = -1; popT = 0; refreshStrip(); call('reset'); }
+  function restart() { if (!song) return; idx = -1; popT = 0; stopMusic(true); refreshStrip(); call('reset'); }
 
   /* ---------------- lyrics: DOM strip ---------------- */
   function setRich(el, text) {
@@ -137,6 +141,51 @@
     soundsOn = !!on; store.set('sas-sounds', on ? '1' : '0');
     $('soundsChk').checked = soundsOn; SFX.setEnabled(soundsOn);
   }
+  function setMusic(on) {
+    musicOn = !!on; store.set('sas-music', on ? '1' : '0');
+    const el = $('musicChk'); if (el) el.checked = musicOn;
+    if (!musicOn) stopMusic(false);
+    else if (idx >= 0 && idx < lines.length) syncMusic(false);
+  }
+  function wireBgmNode() {
+    if (!audioCtx || !bgmEl || bgmSrc) return;
+    bgmSrc = audioCtx.createMediaElementSource(bgmEl);
+    bgmGain = audioCtx.createGain();
+    bgmGain.gain.value = 0.34;
+    bgmSrc.connect(bgmGain);
+    bgmGain.connect(audioCtx.destination);
+    bgmGain.connect(recDest);
+  }
+  function syncMusic(fromStart) {
+    if (!bgmReady || !bgmEl || !musicOn) return;
+    wakeAudio();
+    wireBgmNode();
+    if (fromStart) { try { bgmEl.currentTime = 0; } catch (e) { /* ignore seek before metadata */ } }
+    if (bgmGain && audioCtx) {
+      bgmGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      bgmGain.gain.setValueAtTime(0.34, audioCtx.currentTime);
+    }
+    bgmEl.play().catch(() => { /* autoplay guard; next tap retries */ });
+  }
+  function stopMusic(rewind) {
+    if (!bgmEl) return;
+    bgmEl.pause();
+    if (rewind) { try { bgmEl.currentTime = 0; } catch (e) { /* ignore */ } }
+  }
+  function probeBackingTrack(id) {
+    const src = 'audio/' + id + '.mp3';
+    if (typeof fetch !== 'function') return;
+    fetch(src, { method: 'HEAD' }).then(res => {
+      if (!res.ok) return;
+      bgmEl = new Audio(src);
+      bgmEl.loop = true;
+      bgmEl.preload = 'auto';
+      bgmEl.crossOrigin = 'anonymous';
+      bgmReady = true;
+      const wrap = $('musicWrap'); if (wrap) wrap.hidden = false;
+      const chk = $('musicChk'); if (chk) chk.checked = musicOn;
+    }).catch(() => { /* optional backing track absent; SFX-only mode stays active */ });
+  }
 
   /* ---------------- audio: one context, mic meter + effects + recording mix ---------------- */
   // Routing: effects -> speakers AND recDest. Mic -> analyser AND recDest. Mic never reaches the speakers.
@@ -149,6 +198,7 @@
     recDest = audioCtx.createMediaStreamDestination();
     if (typeof SFX.init === 'function') SFX.init(audioCtx, [audioCtx.destination, recDest]);
     SFX.setEnabled(soundsOn);
+    wireBgmNode();
     return audioCtx;
   }
   function wakeAudio() { const c = ensureAudio(); if (c && c.state === 'suspended') c.resume(); }
@@ -300,8 +350,9 @@
   </span>
   <label class="chk"><input type="checkbox" id="lyricsChk"> Lyrics in video</label>
   <label class="chk"><input type="checkbox" id="soundsChk"> Sounds</label>
+  <label class="chk" id="musicWrap" hidden><input type="checkbox" id="musicChk"> Music</label>
 </div>
-<div id="hint">Keep this tab in front while recording. Space or Right arrow: next line. Left arrow: back. J: action. R: start over. L: lyrics in video. F: full screen.</div>`;
+<div id="hint">Keep this tab in front while recording. Space or Right arrow: next line. Left arrow: back. J: action. R: start over. L: lyrics in video. M: music. F: full screen.</div>`;
 
   function wire() {
     const btn = (id, fn) => { $(id).addEventListener('click', e => { wakeAudio(); fn(e); e.currentTarget.blur(); }); };
@@ -317,6 +368,7 @@
     });
     $('lyricsChk').addEventListener('change', e => { setLyrics(e.target.checked); e.target.blur(); });
     $('soundsChk').addEventListener('change', e => { setSounds(e.target.checked); wakeAudio(); e.target.blur(); });
+    $('musicChk').addEventListener('change', e => { setMusic(e.target.checked); wakeAudio(); e.target.blur(); });
     $('stage').addEventListener('click', () => { wakeAudio(); go(1); });
     $('prompter').addEventListener('click', () => { wakeAudio(); go(1); });
     $('stage').addEventListener('mousemove', wake); wake();
@@ -331,6 +383,7 @@
       else if (k === 'r' || k === 'R') restart();
       else if (k === 'f' || k === 'F') fullscreen();
       else if (k === 'l' || k === 'L') setLyrics(!showLyrics);
+      else if (k === 'm' || k === 'M') { if (bgmReady) setMusic(!musicOn); }
     });
     addEventListener('keyup', e => { if (e.key === ' ' && e.target && e.target.tagName !== 'SELECT' && e.target.tagName !== 'INPUT') e.preventDefault(); });
     addEventListener('beforeunload', e => { if (rec) { e.preventDefault(); e.returnValue = ''; } });
@@ -355,7 +408,9 @@
     if (typeof def.action !== 'function') $('actBtn').hidden = true;
     else if (def.actionLabel) $('actBtn').textContent = def.actionLabel;
     soundsOn = store.get('sas-sounds') !== '0'; $('soundsChk').checked = soundsOn;
+    musicOn = store.get('sas-music') !== '0'; $('musicChk').checked = musicOn;
     setLyrics(store.get('sas-lyrics') !== '0');
+    probeBackingTrack(def.id);
     call('init', { W, H, SAFE_H, Draw: D, rand: D.rand, Sfx: SFX });
     call('reset');
     refreshStrip();
