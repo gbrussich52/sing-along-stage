@@ -1,4 +1,4 @@
-<!-- Claude (Sonnet subagent, directed by Fable 5.2), 2026-11-14: project README and the song module guide for Sing-Along Stage contributors. Updated by Claude (Opus 5.5), 2026-12-10: the tune, hands-free mode, the one player page, tests, and a corrected network line. -->
+<!-- Claude (Sonnet subagent, directed by Fable 5.2), 2026-11-14: project README and the song module guide for Sing-Along Stage contributors. Updated by Claude (Opus 5.5), 2026-12-10: the tune, hands-free mode, the one player page, tests, a corrected network line, and songs that borrow a scene. -->
 # Sing-Along Stage
 
 Kids' sing-along pages. A child sings a nursery rhyme into the computer microphone while a cartoon scene plays. The page records the scene and the voice into one video file.
@@ -98,7 +98,8 @@ Rules of the road:
 - **Canvas.** Paint the whole 1920 by 1080 canvas every frame. Keep important action above `api.SAFE_H` (850). The lyric band covers roughly y 860 to 1050.
 - **Lyrics.** The engine draws them. Do not draw lyrics in your scene.
 - **Order of events.** Before the first tap the band shows the title and "Tap to start" and your scene sits in its start state. Tap number one calls `onLine(0, ...)`. After the last line one more tap shows "The end. Great singing!" and calls `onLine(lines.length, { text: 'The end. Great singing!', cue: 'end' }, +1)`. Run your celebration on `cue === 'end'`.
-- **Going back.** `onLine(i, line, -1)` means the line you just left is `lines[i + 1]` (or the end card when `i + 1 === lines.length`). Undo anything that line started.
+- **Going back.** `onLine(i, line, -1, left)` means you stepped back, and `left` is the line you just left (`null` when you left the end card). Undo anything that line started. Going forward, `left` is the line before, or `null` from the title card.
+- **Borrow a scene.** A new version of a song can reuse another song's whole scene: `SingAlong.register({ id: 'frog-row', base: 'frogs', title: '...', lines: [...] })`. It gets everything from the base and replaces only what it names. Keep the same cues on the same lines so the scene's moves still line up. The player loads the base file by itself. See `songs/frog-row.js`.
 - **Reset.** `reset()` runs after `init`, when the R key is pressed, and when the child steps back to the title card.
 - **Time.** `t` is seconds since the page started and never resets. `dt` is capped at 0.05 seconds.
 - **Errors.** Every call into your module is wrapped. If it throws, the control bar shows a plain message and recording continues. Fix the error, do not rely on this.
@@ -159,6 +160,7 @@ All effects are made with WebAudio, with no audio files. Each lasts under one se
 - Every song is drawn with real pixels and fails on a blank, see-through or frozen frame.
 - Hands-free is timed against the tune, also on a slow tablet. Stopping a tune must fade it, not click.
 - Bad song ids in the address bar, junk in saved settings, a triple click on Record.
+- A song that borrows a scene loads its base, and a bad base (a path, a loop, junk) never loads a file outside `songs/`.
 - The site itself: every song is on the home page, every link goes somewhere real, and this README tells the truth about network use.
 
 ## License

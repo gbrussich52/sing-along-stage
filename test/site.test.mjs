@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, SONG_IDS, read, makePage } from './harness.mjs';
+import { ROOT, SONG_IDS, read, makePage, baseOf } from './harness.mjs';
 
 const scripts = html => [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 const appFiles = () => [...fs.readdirSync(ROOT).filter(f => /\.(html|css|js)$/.test(f)), ...SONG_IDS.map(s => 'songs/' + s + '.js')];
@@ -19,9 +19,12 @@ test('every song file is on the home page, and every home page script exists', (
 test('each song registers under its own file name, with a title, lines and a picture', () => {
   for (const id of SONG_IDS) {
     const page = makePage({ pixels: false });
-    page.run('draw.js'); page.run('engine.js'); page.run('songs/' + id + '.js');
-    const [song, extra] = page.ctx.SingAlong.list();
-    assert.ok(song && !extra, id + ' should register exactly one song');
+    page.run('draw.js'); page.run('engine.js');
+    const base = baseOf(id);
+    if (base) page.run('songs/' + base + '.js');
+    page.run('songs/' + id + '.js');
+    const all = page.ctx.SingAlong.list(), song = all.find(s => s.id === id);
+    assert.equal(all.length, base ? 2 : 1, id + ' should register exactly one song');
     assert.equal(song.id, id, 'songs/' + id + '.js registers "' + song.id + '"');
     assert.ok(song.title && song.lines.length && typeof song.draw === 'function', id);
     assert.match(read('songs/' + id + '.js').slice(0, 300), /^\/\/ Claude|^\/\*|^\/\//, id + ' has no attribution comment at the top');
@@ -65,4 +68,20 @@ test('the README tells the truth about network requests', () => {
   const readme = read('README.md'), usesFetch = appFiles().some(f => /\bfetch\(/.test(read(f)));
   if (usesFetch) assert.doesNotMatch(readme, /no network requests|no `fetch`/i, 'README says no network while the code fetches');
   for (const m of read('engine.js').matchAll(/fetch\(([^,)]+)/g)) assert.match(m[1], /^src$/, 'a new fetch appeared: check it and update the README');
+});
+
+test('both frog songs are here: the speckled one, and our own words and tune on the same pond', () => {
+  const page = makePage({ pixels: false });
+  for (const f of ['draw.js', 'engine.js', 'songs/frog-row.js', 'songs/frogs.js']) page.run(f); // variant first on purpose
+  const by = Object.fromEntries(page.ctx.SingAlong.list().map(s => [s.id, s]));
+  assert.match(by.frogs.title, /speckled/i);
+  const row = by['frog-row'], words = row.lines.map(l => l.text).join(' ') + ' ' + row.title;
+  assert.doesNotMatch(words, /speckled|delicious|bugs|log|pool|nice and cool|glub/i, 'the original version borrowed words from the old rhyme');
+  assert.equal(row.draw, by.frogs.draw, 'the original version should reuse the pond scene, not a copy of it');
+  assert.equal(row.lines.length, by.frogs.lines.length);
+  row.lines.forEach((l, i) => assert.equal(l.cue, by.frogs.lines[i].cue, 'line ' + (i + 1) + ': cues must match the scene'));
+  const tunes = d => d.lines.map(l => l.tune).join('|');
+  assert.notEqual(tunes(row), tunes(by.frogs), 'the original version needs its own melody');
+  assert.ok(row.lines.every(l => l.tune && !by.frogs.lines.some(o => o.tune === l.tune)), 'no line may reuse a speckled melody line');
+  assert.deepEqual(page.errors, []);
 });

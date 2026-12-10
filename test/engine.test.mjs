@@ -178,3 +178,65 @@ test('the test rig itself: a scene that draws with NaN is caught, so passing run
   assert.ok(page.errors.some(e => /NaN/.test(e)), 'a NaN in a scene went unnoticed');
   assert.ok(page.els.cv.ops > 50, 'the strict canvas saw almost no drawing, so the runs are not really drawing');
 });
+
+// Claude (Opus 5.5), 2026-12-10: songs that borrow another song's scene (base: 'frogs').
+test('play.html?song=frog-row loads its own file, then the pond it borrows, then plays', () => {
+  const page = makePage({ pixels: false, search: '?song=frog-row' });
+  for (const f of ['draw.js', 'sfx.js', 'tune.js', 'engine.js']) page.run(f);
+  page.ctx.SingAlong.load();
+  assert.equal(page.injected.src, 'songs/frog-row.js');
+  page.run('songs/frog-row.js'); page.injected.onload();
+  assert.equal(page.injected.src, 'songs/frogs.js', 'the base scene was not loaded');
+  page.run('songs/frogs.js'); page.injected.onload();
+  assert.equal(page.injectedAll.length, 2, 'loaded more files than needed');
+  page.tick(.5); page.tap(); page.tick(.5);
+  assert.match(page.els.cur.textContent, /Five little frogs sat in a row/);
+  assert.deepEqual(page.errors, []);
+});
+
+test('vandal ids and bases: built-in names, loops and junk never crash or hang', () => {
+  // ?song=constructor used to find Object's own constructor and crash the page.
+  for (const id of ['constructor', 'tostring', 'hasownproperty']) {
+    const page = makePage({ pixels: false, search: '?song=' + id });
+    for (const f of ['draw.js', 'sfx.js', 'tune.js', 'engine.js']) page.run(f);
+    page.ctx.SingAlong.load(); page.injected.onerror(); page.tick(.5);
+    assert.match(page.els.msg.textContent, /not found/, id);
+    assert.deepEqual(page.errors, [], id);
+  }
+  const page = makePage({ pixels: false, search: '?song=loop-a' });
+  for (const f of ['draw.js', 'sfx.js', 'tune.js', 'engine.js']) page.run(f);
+  const S = page.ctx.SingAlong, draw = () => {};
+  for (const base of ['../x', 'FROGS', {}, 7, '', 'a'.repeat(41)]) S.register({ id: 'bad-base', base, title: 'x', lines: [{ text: 'x' }], draw });
+  S.register({ id: 'self', base: 'self', title: 'x', lines: [{ text: 'x' }], draw });
+  S.register({ id: 'loop-a', base: 'loop-b' }); S.register({ id: 'loop-b', base: 'loop-a' });
+  assert.equal(S.list().length, 0, 'a song with a bad or missing base slipped in');
+  S.load();
+  for (let k = 0; k < 20 && page.injected.onload; k++) { const s = page.injected; s.onload = null; s.onerror(); }
+  assert.ok(page.injectedAll.length <= 5, 'a base loop kept loading files: ' + page.injectedAll.length);
+  page.tick(.5);
+  assert.match(page.els.msg.textContent, /not set up correctly|not found/);
+  assert.deepEqual(page.errors, []);
+});
+
+test('going back tells the scene which line it left, so a jump can be undone', () => {
+  const page = makePage({ pixels: false, search: '' });
+  for (const f of ['draw.js', 'sfx.js', 'tune.js', 'engine.js']) page.run(f);
+  const calls = [];
+  page.ctx.SingAlong.register({ id: 'probe', title: 'Probe', lines: [{ text: 'a' }, { text: 'b', cue: 'jump' }, { text: 'c' }], draw() {}, onLine: (i, l, d, left) => calls.push([i, d, left && left.text]) });
+  page.ctx.SingAlong.start('probe'); page.tick(.1);
+  page.tap(); page.tap(); page.tap(); click(page, 'backBtn'); click(page, 'backBtn');
+  assert.deepEqual(calls, [[0, 1, null], [1, 1, 'a'], [2, 1, 'b'], [1, -1, 'c'], [0, -1, 'b']]);
+});
+
+test('a song file cannot use base to make the player load a file outside songs/', () => {
+  for (const base of ['../evil', '//evil.example/x', 'x.js?', 'A']) {
+    const page = makePage({ pixels: false, search: '?song=sneaky' });
+    for (const f of ['draw.js', 'sfx.js', 'tune.js', 'engine.js']) page.run(f);
+    page.ctx.SingAlong.load();
+    page.ctx.SingAlong.register({ id: 'sneaky', base, title: 'x', lines: [{ text: 'x' }], draw() {} });
+    page.injected.onload(); page.tick(.5);
+    assert.deepEqual(page.injectedAll.map(s => s.src), ['songs/sneaky.js'], JSON.stringify(base));
+    assert.match(page.els.msg.textContent, /not set up correctly/);
+    assert.deepEqual(page.errors, []);
+  }
+});

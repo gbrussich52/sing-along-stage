@@ -130,7 +130,7 @@ export function makePage({ seed = 1, search = '', storage = {}, backingTrack = f
   const doc = {
     readyState: 'complete', title: '', documentElement: { style: { setProperty() {} }, requestFullscreen: () => Promise.resolve() },
     body: { insertAdjacentHTML(_, html) { for (const m of html.matchAll(/id="([^"]+)"/g)) if (!els[m[1]]) els[m[1]] = m[1] === 'cv' ? canvasEl(1920, 1080, m[1]) : makeElement(m[1], page); } },
-    head: { appendChild(s) { page.injected = s; } },
+    head: { appendChild(s) { page.injected = s; (page.injectedAll ||= []).push(s); } },
     getElementById: id => els[id] || null,
     createElement(tag) { if (tag === 'canvas') return canvasEl(300, 150); const e = makeElement(null, page); e.tagName = tag.toUpperCase(); return e; },
     addEventListener() {}
@@ -195,10 +195,14 @@ export function makePage({ seed = 1, search = '', storage = {}, backingTrack = f
 }
 
 // Load the real app scripts in the same order play.html does, then start a song.
+// A song that borrows a scene names it as base: 'x'. Returns that id, or ''.
+export const baseOf = id => (/\bbase:\s*'([a-z0-9-]+)'/.exec(read('songs/' + id + '.js')) || [])[1] || '';
+
 export function bootSong(id, opts = {}) {
   const page = makePage(opts);
   for (const f of ['draw.js', 'sfx.js', 'tune.js', 'engine.js']) page.run(f);
   page.run('songs/' + id + '.js');
+  if (baseOf(id)) page.run('songs/' + baseOf(id) + '.js');
   page.ctx.SingAlong.start(id);
   page.tick(0.1);
   return page;

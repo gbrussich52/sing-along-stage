@@ -16,7 +16,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage can be blocked; the page still works */ } }
   };
 
-  const songs = {}, problems = [];
+  const songs = Object.create(null), problems = []; // no prototype, so ?song=constructor finds nothing
   let song = null, theme = THEME0, lines = [];
   let idx = -1;          // -1 = title card, 0..n-1 = lyric lines, n = end card
   let popT = 0, t = 0;   // seconds since the band text changed; seconds since start
@@ -30,18 +30,29 @@
   let bgmEl = null, bgmSrc = null, bgmGain = null, bgmReady = false;
 
   /* ---------------- song registry ---------------- */
+  const ID = /^[a-z0-9-]{1,40}$/;
   function check(d) {
     if (!d || typeof d !== 'object') return 'a song must be an object';
-    if (typeof d.id !== 'string' || !/^[a-z0-9-]+$/.test(d.id)) return 'a song needs an id with lowercase letters, numbers and dashes only';
+    if (typeof d.id !== 'string' || !ID.test(d.id)) return 'a song needs an id with lowercase letters, numbers and dashes only';
+    if (d.base === d.id) return 'song "' + d.id + '" cannot be its own base';
     if (typeof d.title !== 'string' || !d.title) return 'song "' + d.id + '" needs a title';
     if (!Array.isArray(d.lines) || !d.lines.length || d.lines.some(l => !l || typeof l.text !== 'string')) return 'song "' + d.id + '" needs a lines list, and every line needs text';
     if (typeof d.draw !== 'function') return 'song "' + d.id + '" needs a draw(ctx, t) function';
     return '';
   }
+  // A song can borrow another song's scene with base: 'frogs' and bring its own words and tune. If the base is not
+  // here yet, it waits for it, so the order of script tags does not matter.
+  const waiting = Object.create(null);
   function register(def) {
+    if (def && def.base !== undefined) {
+      if (typeof def.base !== 'string' || !ID.test(def.base)) { problems.push('song "' + String(def.id).slice(0, 40) + '" has a bad base'); return; }
+      if (!songs[def.base]) { (waiting[def.base] ||= []).push(def); return; }
+      def = Object.assign({}, songs[def.base], def);
+    }
     const why = check(def);
     if (why) { problems.push(why); console.error('SingAlong.register: ' + why); return; }
     songs[def.id] = def;
+    (waiting[def.id] || []).splice(0).forEach(register);
   }
 
   /* ---------------- messages + error guard ---------------- */
@@ -65,13 +76,13 @@
     if (!song) return;
     const n = lines.length, to = idx + d;
     if (to < -1 || to > n || to === idx) return;
-    const prev = idx;
+    const prev = idx, left = prev >= 0 && prev < n ? lines[prev] : null;
     idx = to; popT = 0; startAt = 0; refreshStrip(); playLine();
     if (idx === -1) { stopMusic(true); call('reset'); return; }
     if (prev === -1 && idx >= 0) syncMusic(true);
     if (idx >= n) stopMusic(false);
     const line = idx < n ? lines[idx] : { text: END_TEXT.replace(/\*/g, ''), cue: 'end' };
-    call('onLine', idx, line, d);
+    call('onLine', idx, line, d, left);
   }
   function restart() { if (!song) return; idx = -1; popT = 0; startAt = 0; playLine(); stopMusic(true); refreshStrip(); call('reset'); }
 
@@ -488,10 +499,19 @@
   // play.html?song=frogs: load that one song file, then start it. Works from file:// too.
   function load() {
     const id = new URLSearchParams(location.search).get('song') || '';
-    if (!/^[a-z0-9-]{1,40}$/.test(id)) { location.replace('index.html'); return; }
+    if (!ID.test(id)) { location.replace('index.html'); return; }
+    inject(id, () => need(id, () => start(id)));
+  }
+  // A song that borrows a scene waits for its base: load the base file (and its base, a few steps at most), then go on.
+  function need(id, done, hops = 0) {
+    const v = Object.values(waiting).flat().find(d => d.id === id);
+    if (!v || songs[id] || hops > 3) return done();
+    inject(v.base, () => need(v.base, () => done(), hops + 1));
+  }
+  function inject(id, done) {
     const s = document.createElement('script');
     s.src = 'songs/' + id + '.js';
-    s.onload = s.onerror = () => start(id);
+    s.onload = s.onerror = done;
     document.head.appendChild(s);
   }
 

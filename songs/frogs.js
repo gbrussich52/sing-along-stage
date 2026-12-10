@@ -214,7 +214,7 @@
       frogs.forEach(initFrog); jumped.length = 0; confetti.clear(); fx.drops.length = 0; celeb = 0; tongue = null;
     },
 
-    onLine(i, line, dir) {
+    onLine(i, line, dir, left) {
       if (dir > 0) {
         if (line.cue === 'yum') {
           frogs.forEach((f, j) => { if (f.state === 'log') { f.hopOn = true; f.hopT = -j * .09; } });
@@ -222,9 +222,8 @@
         }
         if (line.cue === 'jump' && jumped.length <= ((i / 6) | 0)) jumpNext();
       } else {
-        // Going back: the line we just left is lines[i + 1]. If it made a frog jump, bring that frog back.
-        const old = lines[i + 1];
-        if (old && old.cue === 'jump' && jumped.length > (((i + 1) / 6) | 0)) recall();
+        // Going back: if the line we just left made a frog jump, bring that frog back.
+        if (left && left.cue === 'jump' && jumped.length > (((i + 1) / 6) | 0)) recall();
       }
     },
 
