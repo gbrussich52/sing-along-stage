@@ -437,6 +437,15 @@
     id: 'monkeys',
     title: 'Five Little Monkeys',
     theme: { band: '#fff4e0', ink: '#3a2b4a', accent: '#e0623f' },
+    bpm: 132,
+    tunes: {
+      jump: 'G G E G G E E D D C:2',
+      fall: 'E E G G E D C:2',
+      call: 'C C D D E E F F E D C:2',
+      nomore: 'G:2 G E G G E D D C:2',
+      empty: 'G G E G G E E D D C:2',
+      asleep: 'G F E D C D E C:3'
+    },
     actionLabel: 'Big bounce',
     lines,
 
