@@ -366,6 +366,13 @@
     id: 'ducks',
     title: 'Five Little Ducks',
     theme: { band: '#fff8e1', ink: '#3a3320', accent: '#e8851a' },
+    bpm: 108,
+    tunes: {
+      out: 'G E E E F E D D:2',
+      hill: 'D D E F E D C C:2',
+      quack: 'G E E E F E D D:2',
+      back: 'D D E F E D D C C:2'
+    },
     actionLabel: 'Quack',
     lines,
 

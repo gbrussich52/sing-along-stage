@@ -1,0 +1,11 @@
+{
+  "name": "sing-along-stage",
+  "private": true,
+  "description": "Tests only. The app itself has no dependencies and no build step.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "canvas": "^3.2.5"
+  }
+}

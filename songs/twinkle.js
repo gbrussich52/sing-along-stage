@@ -398,6 +398,17 @@
     title: 'Twinkle, Twinkle, Little Star',
     // Dark navy band, cream ink, golden accent: the cream on navy contrast is above 12 to 1, the gold above 9 to 1.
     theme: { band: '#10194a', ink: '#fff3d6', accent: '#ffcf4a' },
+    bpm: 100,
+    tunes: {
+      twinkle: 'C C G G A A G:2',
+      wonder: 'F F E E D D C:2',
+      up: 'G G F F E E D:2',
+      diamond: 'G G F F E E D:2',
+      sunset: 'C C G G A A G:2',
+      dusk: 'F F E E D D C:2',
+      beam: 'G G F F E E D:2',
+      night: 'G G F F E E D:2'
+    },
     lines,
     actionLabel: 'Shooting star',
 

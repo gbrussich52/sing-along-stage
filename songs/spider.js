@@ -335,6 +335,17 @@
     id: 'spider',
     title: 'The Itsy Bitsy Spider',
     theme: { band: '#f4eeff', ink: '#2c2250', accent: '#8a3fd0' },
+    bpm: 176,
+    tunes: {
+      intro: 'G3 C:2 C C:2 D E:3 E:2',
+      climb: 'E:2 D C:2 D E:3 C:3',
+      rain: 'E:3 E:2 F G:6',
+      wash: 'G:2 F E:2 F G:3 E:3',
+      sun: 'C:3 C:2 D E:6',
+      dry: 'E:2 D C:2 D E:3 C:3',
+      shake: 'G3 G3 C:2 C C:2 D E:3 E:2',
+      top: 'E:2 D C:2 D E:3 C:3'
+    },
     actionLabel: 'Spider wave',
     lines,
 

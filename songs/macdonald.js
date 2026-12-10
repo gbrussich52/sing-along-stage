@@ -352,6 +352,16 @@
     id: 'macdonald',
     title: 'Old MacDonald Had a Farm',
     theme: { band: '#fff6dc', ink: '#3a2a1c', accent: '#d9483b' },
+    bpm: 126,
+    tunes: {
+      farm: 'G G G D E E D:2',
+      eieio: 'B B A A G:3 r',
+      animal: 'D G G G D E E D:2',
+      here: 'D:.5 D:.5 G G G:2',
+      there: 'D:.5 D:.5 G G G:2',
+      herethere: 'G:.5 G:.5 G G:.5 G:.5 G',
+      everywhere: 'G:.5 G:.5 G:.5 G:.5 G G'
+    },
     actionLabel: 'Animal sound',
     lines,
 

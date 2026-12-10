@@ -388,6 +388,18 @@
     id: 'row',
     title: 'Row, Row, Row Your Boat',
     theme: { band: '#eaf6ff', ink: '#1f3550', accent: '#e8503f' },
+    bpm: 168,
+    tunes: {
+      row: 'C:3 C:3 C:2 D E:3',
+      gently: 'E:2 D E:2 F G:6',
+      merrily: 'C5 C5 C5 G G G E E E C C C',
+      dream: 'G:2 F E:2 D C:6',
+      croc: 'C5:2 C5 G:2 G E:2 E C:3',
+      scream: 'G:2 F E:2 D C:6',
+      shore: 'E:2 D E:2 F G:6',
+      lion: 'C5:2 C5 G:2 G E:3 C:3',
+      roar: 'G:2 F E:2 D C:6'
+    },
     actionLabel: 'Big splash',
     lines,
 
